@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HexSoftwares Music Player</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #1e1e2f, #121212);
+        color: white;
+      }
+
+      .container {
+        max-width: 400px;
+        margin: 50px auto;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        text-align: center;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+      }
+
+      .now-playing {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+
+      .progress {
+        width: 100%;
+      }
+
+      .controls button {
+        margin: 10px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .controls button:hover {
+        background: #444;
+      }
+
+      .playlist {
+        margin-top: 20px;
+        text-align: left;
+      }
+
+      .song {
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .song:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .active {
+        background: #00adb5;
+      }
+
+      .volume {
+        width: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🎵 Music Player</h1>
+
+      <div class="now-playing" id="nowPlaying">No song selected</div>
+
+      <audio id="audio"></audio>
+
+      <input type="range" id="progress" class="progress" value="0" />
+
+      <div class="controls">
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="playSong()">▶</button>
+        <button onclick="pauseSong()">⏸</button>
+        <button onclick="nextSong()">⏭</button>
+      </div>
+
+      <p>Volume</p>
+      <input
+        type="range"
+        id="volume"
+        class="volume"
+        min="0"
+        max="1"
+        step="0.1"
+      />
+
+      <div class="playlist" id="playlist"></div>
+    </div>
+
+    <script>
+      const songs = [
+        { name: "Song 1", file: "songs/song1.mp3" },
+        { name: "Song 2", file: "songs/song2.mp3" },
+        { name: "Song 3", file: "songs/song3.mp3" },
+      ];
+
+      let current = 0;
+      const audio = document.getElementById("audio");
+      const nowPlaying = document.getElementById("nowPlaying");
+      const progress = document.getElementById("progress");
+      const playlistDiv = document.getElementById("playlist");
+
+      function loadSong(index) {
+        audio.src = songs[index].file;
+        nowPlaying.innerText = "Now Playing: " + songs[index].name;
+        highlightSong();
+      }
+
+      function playSong() {
+        audio.play();
+      }
+
+      function pauseSong() {
+        audio.pause();
+      }
+
+      function nextSong() {
+        current = (current + 1) % songs.length;
+        loadSong(current);
+        playSong();
+      }
+
+      function prevSong() {
+        current = (current - 1 + songs.length) % songs.length;
+        loadSong(current);
+        playSong();
+      }
+
+      // Progress Bar
+      audio.addEventListener("timeupdate", () => {
+        progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+      });
+
+      progress.addEventListener("input", () => {
+        audio.currentTime = (progress.value / 100) * audio.duration;
+      });
+
+      // Volume
+      const volume = document.getElementById("volume");
+      volume.addEventListener("input", () => {
+        audio.volume = volume.value;
+      });
+
+      // Playlist
+      function displayPlaylist() {
+        songs.forEach((song, index) => {
+          const div = document.createElement("div");
+          div.classList.add("song");
+          div.innerText = song.name;
+          div.onclick = () => {
+            current = index;
+            loadSong(index);
+            playSong();
+          };
+          playlistDiv.appendChild(div);
+        });
+      }
+
+      function highlightSong() {
+        const allSongs = document.querySelectorAll(".song");
+        allSongs.forEach((el, i) => {
+          el.classList.toggle("active", i === current);
+        });
+      }
+
+      // Auto next
+      audio.addEventListener("ended", nextSong);
+
+      loadSong(current);
+      displayPlaylist();
+    </script>
+  </body>
+</html>
